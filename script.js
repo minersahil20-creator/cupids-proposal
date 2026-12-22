@@ -9,7 +9,8 @@
   "use strict";
 
   const CFG = window.PROPOSAL_CONFIG;
-  let userName = "My Love";
+  const userName = CFG.partnerName || "Snehuu";
+  const displayName = CFG.partnerDisplayName || userName;
   let noAttempts = 0;
   let arrowShot = false;
   let isDragging = false;
@@ -318,12 +319,11 @@
   }
 
   function hydrateCopy() {
-    document.title = `For ${userName} ♥`;
+    document.title = `For my cutie ${displayName} ♥`;
     document.getElementById("name-eyebrow").textContent = CFG.nameEyebrow;
     document.getElementById("name-heading").textContent = CFG.nameHeading;
     document.getElementById("name-heading-italic").textContent = CFG.nameHeadingItalic;
     document.getElementById("name-sub").textContent = CFG.nameSub;
-    document.getElementById("name-input").placeholder = CFG.namePlaceholder;
     document.getElementById("name-submit").textContent = CFG.nameButton;
 
     document.getElementById("bow-eyebrow").textContent = CFG.bowEyebrow;
@@ -333,7 +333,7 @@
     document.getElementById("letter-eyebrow").textContent = CFG.letterEyebrow;
     document.getElementById("letter-heading").textContent = CFG.letterHeading;
     document.getElementById("letter-name").textContent = userName;
-    document.getElementById("salutation-name").textContent = userName;
+    document.getElementById("salutation-name").textContent = displayName;
     document.getElementById("letter-your-name").textContent = CFG.yourName;
     document.getElementById("letter-body").innerHTML = CFG.letterParagraphs
       .map((p) => `<p>${withName(p)}</p>`)
@@ -346,7 +346,7 @@
     document.getElementById("no-btn").textContent = CFG.noLabel;
 
     document.getElementById("finale-eyebrow").textContent = CFG.finaleEyebrow;
-    document.getElementById("finale-title").textContent = `${CFG.finaleTitle}, ${userName}.`;
+    document.getElementById("finale-title").textContent = `${CFG.finaleTitle}, ${displayName}.`;
     document.getElementById("finale-subtitle").textContent = CFG.finaleSubtitle;
     document.getElementById("finale-text").textContent = withName(CFG.finaleParagraph);
     document.getElementById("finale-signoff").textContent = CFG.finaleSignoff;
@@ -409,29 +409,16 @@
     if (e.target === giftBackdrop) closeGiftModal();
   });
 
-  /* ---------------- STAGE 1: Name Form ---------------- */
+  /* ---------------- STAGE 1: Personalized Welcome ---------------- */
   const nameForm = document.getElementById("name-form");
-  const nameInput = document.getElementById("name-input");
-  const nameError = document.getElementById("name-error");
 
   nameForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const val = nameInput.value.trim();
-    if (!val) {
-      nameError.textContent = "Please type your name first so I can personalize this for you ♥";
-      nameInput.classList.remove("is-shake");
-      void nameInput.offsetWidth;
-      nameInput.classList.add("is-shake");
-      nameInput.focus();
-      return;
-    }
-    nameError.textContent = "";
-    userName = val;
     hydrateCopy();
     resetBow();
     startMusic();
     const r = document.getElementById("name-submit").getBoundingClientRect();
-    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 16, ["♥", "✦", "♡"]);
+    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 18, ["♥", "✦", "♡"]);
     goToStage("bow");
   });
 
@@ -805,7 +792,6 @@
   document.getElementById("replay-btn").addEventListener("click", () => {
     resetBow();
     resetProposalButtons();
-    nameInput.value = userName;
     goToStage("name");
   });
 

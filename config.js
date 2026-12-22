@@ -6,16 +6,17 @@
  */
 
 window.PROPOSAL_CONFIG = {
-  // Sender name (signed on the proposal letter & finale)
+  // Recipient & sender details
+  partnerName: "Snehuu",
+  partnerDisplayName: "Snehuu baby",
   yourName: "Someone who adores you",
 
-  // Step 1: Name Entry Screen
+  // Step 1: Personalized Welcome Screen
   nameEyebrow: "A little surprise awaits",
-  nameHeading: "Before we begin,",
-  nameHeadingItalic: "what’s your name?",
+  nameHeading: "For my cutie",
+  nameHeadingItalic: "Snehuu baby",
   nameSub: "I made something small and special just for you.",
-  namePlaceholder: "Type your name here…",
-  nameButton: "Continue ♥",
+  nameButton: "Start the surprise ♥",
 
   // Step 2: Bow & Arrow Stage
   bowEyebrow: "Step 02 · Cupid’s Aim",
