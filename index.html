@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Surprise For You ♥</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%99%A5</text></svg>" />
+  <meta name="description" content="An interactive bow-and-arrow heart proposal website with unwrap-able gifts and a keepsake message." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle paper grain & drifting rose petals -->
+  <div class="paper-grain" aria-hidden="true"></div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="shower-canvas" aria-hidden="true"></canvas>
+  <div id="burst-layer" aria-hidden="true"></div>
+
+  <!-- Minimal top progress dots -->
+  <div class="stage-dots" aria-label="Story progress">
+    <span class="dot is-active" data-dot="name"></span>
+    <span class="dot" data-dot="bow"></span>
+    <span class="dot" data-dot="proposal"></span>
+    <span class="dot" data-dot="finale"></span>
+  </div>
+
+  <!-- Minimal sound toggle -->
+  <button type="button" id="sound-btn" class="sound-pill" aria-pressed="false" aria-label="Toggle music box sound">
+    <span class="sound-icon" aria-hidden="true">♪</span>
+    <span id="sound-label">Music</span>
+  </button>
+
+  <main class="app">
+
+    <!-- =========================================================
+         STAGE 1: ENTER YOUR NAME
+         ========================================================= -->
+    <section id="stage-name" class="stage is-active" aria-label="Enter your name">
+      <div class="name-card">
+        <div class="wax-mini" aria-hidden="true">♥</div>
+        <p class="eyebrow" id="name-eyebrow">A little surprise awaits</p>
+        <h1 class="display-title">
+          <span id="name-heading">Before we begin,</span><br />
+          <em id="name-heading-italic">what’s your name?</em>
+        </h1>
+        <p class="lead" id="name-sub">I made something small and special just for you.</p>
+
+        <form id="name-form" class="name-form" autocomplete="off">
+          <input
+            type="text"
+            id="name-input"
+            class="name-input"
+            placeholder="Type your name here…"
+            maxlength="32"
+            aria-label="Your name"
+          />
+          <button type="submit" id="name-submit" class="btn-primary">Continue ♥</button>
+        </form>
+        <p id="name-error" class="name-error" role="alert"></p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 2: INTERACTIVE BOW & ARROW -> HEART BLAST
+         ========================================================= -->
+    <section id="stage-bow" class="stage" aria-label="Shoot the arrow into the heart">
+      <div class="bow-header">
+        <p class="eyebrow" id="bow-eyebrow">Step 02 · Cupid’s Aim</p>
+        <h2 class="section-title" id="bow-heading">Pull the bowstring</h2>
+        <p class="bow-sub" id="bow-sub">Drag the string back and let go to shoot the heart.</p>
+      </div>
+
+      <div class="bow-arena" id="bow-arena">
+        <svg id="bow-svg" viewBox="0 0 920 420" role="img" aria-label="Interactive bow and arrow aimed at a glowing heart">
+          <defs>
+            <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#b87a56" />
+              <stop offset="50%" stop-color="#8b5235" />
+              <stop offset="100%" stop-color="#693b25" />
+            </linearGradient>
+            <radialGradient id="heartGlow" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#e37981" />
+              <stop offset="58%" stop-color="#c24d58" />
+              <stop offset="100%" stop-color="#922f3a" />
+            </radialGradient>
+            <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(200, 88, 98, 0.34)" />
+              <stop offset="100%" stop-color="rgba(200, 88, 98, 0)" />
+            </radialGradient>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#5d2d2a" flood-opacity="0.18" />
+            </filter>
+          </defs>
+
+          <!-- Dotted trajectory preview while pulling -->
+          <path id="aim-line" d="M 240 210 Q 480 210 715 210" fill="none" stroke="rgba(184, 92, 98, 0.45)" stroke-width="2.5" stroke-dasharray="8 10" opacity="0" />
+
+          <!-- Target Heart Aura & Pulse Rings -->
+          <g id="target-group" transform="translate(720, 210)">
+            <circle class="aura-circle" r="108" fill="url(#auraGrad)" />
+            <circle class="pulse-ring ring-1" r="66" fill="none" stroke="rgba(184, 92, 98, 0.28)" stroke-width="1.6" />
+            <circle class="pulse-ring ring-2" r="88" fill="none" stroke="rgba(193, 154, 91, 0.24)" stroke-width="1.2" />
+
+            <!-- Decorative target sparkles -->
+            <g class="target-sparkles" fill="#c19a5b" opacity="0.75">
+              <text x="-76" y="-56" font-size="18">✦</text>
+              <text x="64" y="-48" font-size="14">✦</text>
+              <text x="72" y="60" font-size="16">♡</text>
+              <text x="-80" y="54" font-size="13">·</text>
+            </g>
+
+            <!-- The Beating Heart -->
+            <g id="target-heart" filter="url(#softShadow)">
+              <path
+                d="M0 54 C -10 46, -64 12, -64 -24 C -64 -52, -40 -68, -18 -64 C -6 -62, 0 -52, 0 -46 C 0 -52, 6 -62, 18 -64 C 40 -68, 64 -52, 64 -24 C 64 12, 10 46, 0 54 Z"
+                fill="url(#heartGlow)"
+              />
+              <!-- Gloss highlight -->
+              <path
+                d="M -38 -36 C -34 -46, -22 -50, -14 -45"
+                fill="none"
+                stroke="rgba(255, 240, 238, 0.65)"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <!-- Subtle center keyhole/seal -->
+              <text x="0" y="-2" text-anchor="middle" fill="rgba(255,248,244,0.9)" font-family="Caveat, cursive" font-size="22">hit me</text>
+            </g>
+          </g>
+
+          <!-- Heart Half Blast Layers (shown on impact!) -->
+          <g id="blast-halves" opacity="0">
+            <path id="half-left" d="M0 54 C -10 46, -64 12, -64 -24 C -64 -52, -40 -68, -18 -64 C -6 -62, 0 -52, 0 -46 Z" fill="url(#heartGlow)" transform="translate(720, 210)" />
+            <path id="half-right" d="M0 54 C 10 46, 64 12, 64 -24 C 64 -52, 40 -68, 18 -64 C 6 -62, 0 -52, 0 -46 Z" fill="url(#heartGlow)" transform="translate(720, 210)" />
+          </g>
+
+          <!-- Glowing Letter & Gift Burst Popout on Heart Break -->
+          <g id="heart-popup" transform="translate(720, 210) scale(0.2)" opacity="0">
+            <rect x="-34" y="-24" width="68" height="48" rx="6" fill="#fffcf8" stroke="#b85c62" stroke-width="2" />
+            <path d="M-34 -24 L0 4 L34 -24" fill="none" stroke="#b85c62" stroke-width="2" />
+            <circle cx="0" cy="2" r="8" fill="#b85c62" />
+            <text x="0" y="6" text-anchor="middle" fill="#fff" font-size="9">♥</text>
+          </g>
+
+          <!-- Cupid Bow -->
+          <g id="bow-group">
+            <!-- Bowstring (dynamic path updated by JS) -->
+            <path id="bow-string" d="M 192 78 Q 192 210 192 342" fill="none" stroke="#e9d8c8" stroke-width="3" stroke-linecap="round" />
+            <path id="bow-string-outline" d="M 192 78 Q 192 210 192 342" fill="none" stroke="#8a7262" stroke-width="1.2" stroke-linecap="round" />
+
+            <!-- Bow wood limbs (dynamic bend!) -->
+            <path id="bow-limbs" d="M 192 78 C 260 118, 266 302, 192 342" fill="none" stroke="url(#woodGrad)" stroke-width="13" stroke-linecap="round" filter="url(#softShadow)" />
+            <!-- Gold inlay accent -->
+            <path id="bow-inlay" d="M 218 110 C 254 150, 256 270, 218 310" fill="none" stroke="#d4b072" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+            <!-- Handle leather wrap -->
+            <rect id="bow-grip" x="234" y="184" width="16" height="52" rx="7" fill="#5e3229" stroke="#d4b072" stroke-width="1.4" />
+            <!-- Bow tips -->
+            <circle id="tip-top" cx="192" cy="78" r="5" fill="#d4b072" />
+            <circle id="tip-bot" cx="192" cy="342" r="5" fill="#d4b072" />
+          </g>
+
+          <!-- Arrow (moves smoothly back with pull, then flies into the heart!) -->
+          <g id="arrow-group" transform="translate(192, 210)">
+            <!-- Shaft -->
+            <line x1="0" y1="0" x2="112" y2="0" stroke="#7a4c36" stroke-width="4.2" stroke-linecap="round" />
+            <!-- Gold ring -->
+            <line x1="94" y1="-3" x2="94" y2="3" stroke="#d4b072" stroke-width="2.5" />
+            <!-- Heart-shaped arrowhead -->
+            <path d="M126 0 C 118 -8, 108 -11, 104 -4 C 102 0, 102 0, 104 4 C 108 11, 118 8, 126 0 Z" fill="#c9535e" stroke="#8f2e39" stroke-width="1" />
+            <!-- Feathers (fletching) -->
+            <path d="M4 0 L -14 -11 L 8 -4 L 22 0 Z" fill="#e9c9c6" stroke="#b85c62" stroke-width="1" />
+            <path d="M4 0 L -14 11 L 8 4 L 22 0 Z" fill="#f6e3e0" stroke="#b85c62" stroke-width="1" />
+            <circle cx="0" cy="0" r="3" fill="#d4b072" />
+          </g>
+
+          <!-- Invisible large drag handle right on the bowstring nock -->
+          <g id="pull-handle" transform="translate(192, 210)" style="cursor: grab;">
+            <circle class="handle-pulse" r="34" fill="rgba(184, 92, 98, 0.14)" stroke="rgba(184, 92, 98, 0.48)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <circle r="11" fill="#b85c62" stroke="#fff8f4" stroke-width="2" />
+            <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="10">◄</text>
+          </g>
+        </svg>
+
+        <!-- Power indicator bar -->
+        <div class="bow-controls">
+          <div class="power-wrap">
+            <span class="power-label">Pull strength</span>
+            <div class="power-track">
+              <div class="power-fill" id="power-fill"></div>
+            </div>
+            <span class="power-pct" id="power-pct">0%</span>
+          </div>
+          <p class="bow-hint" id="bow-hint">Drag the pink handle left &amp; release — or tap Shoot!</p>
+          <button type="button" id="quick-shoot-btn" class="btn-ghost btn-sm">Tap to shoot arrow →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 3: PROPOSAL LETTER + GIFTS + 5-PRESS "NO" QUESTION
+         ========================================================= -->
+    <section id="stage-proposal" class="stage" aria-label="Proposal letter and gifts">
+      <div class="proposal-wrap">
+        <div class="proposal-head">
+          <p class="eyebrow" id="letter-eyebrow">You hit my heart</p>
+          <h2 class="section-title">
+            <span id="letter-heading">A proposal for</span> <em id="letter-name">you</em>
+          </h2>
+        </div>
+
+        <!-- Lined Stationery Letter -->
+        <article class="letter-card">
+          <div class="letter-margin" aria-hidden="true"></div>
+          <div class="letter-stamp" aria-hidden="true">
+            <span>CUPID</span>
+            <strong>♥</strong>
+          </div>
+          <p class="letter-salutation">Dear <span id="salutation-name">you</span>,</p>
+          <div id="letter-body" class="letter-body"></div>
+          <div class="letter-sig">
+            <span>With all my heart,</span>
+            <strong id="letter-your-name">Someone who adores you</strong>
+          </div>
+        </article>
+
+        <!-- Unwrap-able Little Gifts -->
+        <div class="gifts-block">
+          <p class="gifts-kicker">I brought you a few little gifts — tap each one to unwrap</p>
+          <div id="gifts-grid" class="gifts-grid"></div>
+        </div>
+
+        <!-- The Big Proposal Question -->
+        <div class="question-card" id="question-card">
+          <div class="question-seal" aria-hidden="true">♥</div>
+          <p class="eyebrow">One question for you</p>
+          <h3 class="question-title">
+            <span id="proposal-question">Will you be mine,</span> <em id="question-name">you</em>?
+          </h3>
+          <p class="question-sub" id="proposal-sub">Take your time… though my heart already knows the answer.</p>
+          <p class="no-feedback" id="no-feedback" aria-live="polite"></p>
+
+          <div class="proposal-actions" id="proposal-actions">
+            <button type="button" id="yes-btn" class="btn-yes">Yes, I will ♥</button>
+            <button type="button" id="no-btn" class="btn-no">No</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 4: CELEBRATION FINALE PAGE
+         ========================================================= -->
+    <section id="stage-finale" class="stage" aria-label="Celebration message">
+      <div class="finale-wrap">
+        <div class="finale-badge" aria-hidden="true">♥</div>
+        <p class="eyebrow" id="finale-eyebrow">Forever keepsake</p>
+        <h2 class="finale-title" id="finale-title">You are the best memory of this year</h2>
+        <p class="finale-subtitle" id="finale-subtitle">Thanks for being a part of my life.</p>
+        <p class="finale-text" id="finale-text"></p>
+
+        <!-- Keepsake Polaroid Strip -->
+        <div id="finale-polaroids" class="finale-polaroids"></div>
+
+        <div class="finale-sign">
+          <span id="finale-signoff">Always grateful for you,</span>
+          <strong id="finale-from">Someone who adores you</strong>
+        </div>
+
+        <div class="finale-actions">
+          <button type="button" id="more-confetti-btn" class="btn-primary">Shower more hearts ♥</button>
+          <button type="button" id="print-btn" class="btn-ghost">Save as PDF</button>
+          <button type="button" id="replay-btn" class="btn-ghost">Replay from start ↺</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Gift Unwrap Modal -->
+  <div id="gift-modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title">
+      <button type="button" id="gift-modal-close" class="modal-close" aria-label="Close gift">×</button>
+      <div id="gift-modal-emoji" class="gift-modal-emoji" aria-hidden="true">🌹</div>
+      <p class="eyebrow">Gift unwrapped</p>
+      <h3 id="gift-modal-title" class="modal-title"></h3>
+      <p id="gift-modal-msg" class="modal-msg"></p>
+      <button type="button" id="gift-modal-ok" class="btn-primary btn-sm">Keep it close ♥</button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
